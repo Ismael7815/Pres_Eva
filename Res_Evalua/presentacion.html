@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconocimiento al Mérito y Excelencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .slide-container {
+            aspect-ratio: 16/9;
+            max-height: 80vh;
+        }
+        .dot {
+            transition: all 0.3s ease;
+        }
+        .dot.active {
+            transform: scale(1.25);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl">
+        <!-- Contenedor de presentación -->
+        <div class="bg-white rounded-xl shadow-2xl overflow-hidden slide-container">
+            <div id="slideContent" class="h-full p-12 overflow-y-auto"></div>
+        </div>
+
+        <!-- Controles -->
+        <div class="mt-6 flex items-center justify-between">
+            <button onclick="prevSlide()" id="prevBtn" class="flex items-center gap-2 px-6 py-3 bg-white rounded-lg shadow-lg hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                <span>←</span>
+                <span class="font-semibold">Anterior</span>
+            </button>
+
+            <div id="dots" class="flex items-center gap-2"></div>
+
+            <button onclick="nextSlide()" id="nextBtn" class="flex items-center gap-2 px-6 py-3 bg-white rounded-lg shadow-lg hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="font-semibold">Siguiente</span>
+                <span>→</span>
+            </button>
+        </div>
+
+        <div id="slideCounter" class="mt-4 text-center text-white text-sm"></div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+
+        const slides = [
+            {
+                title: "Reconocimiento al Mérito y Excelencia",
+                subtitle: "Informe Ejecutivo 2025",
+                type: "cover"
+            },
+            {
+                title: "Resumen Ejecutivo",
+                type: "summary",
+                content: [
+                    "Evaluación integral de reconocimiento laboral en dos áreas estratégicas",
+                    "Área Contenciosa: 13 participantes evaluando 8 competencias clave",
+                    "Subprocuraduría de Consultoría y Normatividad: 15 colaboradores en 3 coordinaciones",
+                    "Criterios: Compañerismo, Actitud, Disposición, Puntualidad y Conocimiento",
+                    "Participación: 100% del personal convocado"
+                ]
+            },
+            {
+                title: "Área Contenciosa",
+                subtitle: "Ranking General de Reconocimientos",
+                type: "contencioso-ranking",
+                data: [
+                    { nombre: "Elsa Guadalupe Pérez Llamas", votos: 23, destacado: true },
+                    { nombre: "José Luis Madrigal Carmona", votos: 18 },
+                    { nombre: "Guillermo Gómez Almanza", votos: 17 },
+                    { nombre: "Saúl Figo Serrano Gaitán", votos: 13 },
+                    { nombre: "Juan Carlos Manrique Ayala", votos: 11 }
+                ]
+            },
+            {
+                title: "Área Contenciosa - Reconocimientos por Categoría",
+                subtitle: "Competencias Organizacionales",
+                type: "contencioso-categorias",
+                data: [
+                    { titulo: "Más Entusiasta, Organizado y Puntual", ganador: "Elsa Guadalupe Pérez Llamas", votos: 7 },
+                    { titulo: "Más Solidario y con Disposición para Trabajar en Equipo", ganador: "Guillermo Gómez Almanza", votos: 7 },
+                    { titulo: "Comunicación Clara y Efectiva", ganador: "Juan Carlos Manrique Ayala", votos: 5 },
+                    { titulo: "Ideas Innovadoras para Mejorar Procesos", ganador: "Guillermo Gómez Almanza", votos: 5 }
+                ]
+            },
+            {
+                title: "Área Contenciosa - Reconocimientos por Categoría",
+                subtitle: "Competencias Técnicas y Personales",
+                type: "contencioso-categorias",
+                data: [
+                    { titulo: "Actitud Positiva ante Desafíos", ganador: "Elsa Guadalupe Pérez Llamas", votos: 5 },
+                    { titulo: "Resolución Eficiente de Problemas", ganador: "José Luis Madrigal Carmona", votos: 5 },
+                    { titulo: "Integridad y Ética Profesional", ganador: "José Luis Madrigal Carmona", votos: 6 },
+                    { titulo: "Manejo de Conflictos y Situaciones Difíciles", ganador: "Saúl Figo Serrano Gaitán", votos: 5 }
+                ]
+            },
+            {
+                title: "Subprocuraduría de Consultoría y Normatividad",
+                subtitle: "Coordinación de Convenios, Contratos y Consultas",
+                type: "normatividad",
+                data: [
+                    { nombre: "Yvette Medina Salinas", total: 165, destacado: true },
+                    { nombre: "Natali Rivera Cuellar", total: 154 },
+                    { nombre: "Dulce María Padilla Lara", total: 136 },
+                    { nombre: "Cintya Torres Caudillo", total: 126 },
+                    { nombre: "Fabiola Marlen Hernández Vega", total: 119 }
+                ]
+            },
+            {
+                title: "Subprocuraduría de Consultoría y Normatividad",
+                subtitle: "Coordinación de Fideicomiso y Procedimientos Administrativos",
+                type: "normatividad",
+                data: [
+                    { nombre: "Magdalena del Rosario Falcón Hernández", total: 136, destacado: true },
+                    { nombre: "María de los Ángeles Castillo Guerrero", total: 129 },
+                    { nombre: "Cintya Torres Caudillo", total: 128 },
+                    { nombre: "Liliana Contreras Rivera", total: 126 },
+                    { nombre: "Claudia Elena Valenzuela Malagón", total: 111 }
+                ]
+            },
+            {
+                title: "Subprocuraduría de Consultoría y Normatividad",
+                subtitle: "Dirección de Normatividad",
+                type: "normatividad",
+                data: [
+                    { nombre: "Mirza Tatiana Arellano Rodríguez", total: 167, destacado: true },
+                    { nombre: "Luisa Yassel Phareimi Navarrete Vázquez", total: 163 },
+                    { nombre: "Adolfo Cárdenas Landeros", total: 154 },
+                    { nombre: "Esaú Tovar Razo", total: 153 },
+                    { nombre: "Ma. Elena Arellano Martínez", total: 146 }
+                ]
+            },
+            {
+                title: "Hallazgos Clave del Análisis",
+                type: "hallazgos",
+                content: [
+                    {
+                        titulo: "Liderazgo Distribuido",
+                        texto: "El reconocimiento está distribuido entre varios colaboradores, indicando un equipo balanceado sin dependencia excesiva de una sola persona"
+                    },
+                    {
+                        titulo: "Competencias Diversas",
+                        texto: "Diferentes personas destacan en distintas áreas (organización, innovación, ética, resolución de conflictos)"
+                    },
+                    {
+                        titulo: "Alto Desempeño Consistente",
+                        texto: "Los colaboradores destacados muestran puntajes elevados en múltiples criterios de evaluación"
+                    }
+                ]
+            },
+            {
+                title: "Recomendaciones Estratégicas",
+                subtitle: "Perspectiva de Recursos Humanos",
+                type: "recomendaciones",
+                content: [
+                    {
+                        titulo: "1. Programa de Mentorías",
+                        descripcion: "Establecer un programa donde los colaboradores destacados mentoren a otros en sus áreas de fortaleza",
+                        impacto: "Alto"
+                    },
+                    {
+                        titulo: "2. Reconocimiento Formal",
+                        descripcion: "Crear un sistema de reconocimiento público trimestral que refuerce comportamientos positivos",
+                        impacto: "Alto"
+                    },
+                    {
+                        titulo: "3. Desarrollo de Competencias",
+                        descripcion: "Diseñar planes de capacitación personalizados basados en las áreas de oportunidad identificadas",
+                        impacto: "Medio"
+                    }
+                ]
+            },
+            {
+                title: "Recomendaciones Operativas",
+                subtitle: "Perspectiva de Recursos Humanos",
+                type: "recomendaciones",
+                content: [
+                    {
+                        titulo: "4. Equipos Multidisciplinarios",
+                        descripcion: "Formar equipos de proyecto que combinen diferentes fortalezas identificadas (innovación + ética + comunicación)",
+                        impacto: "Alto"
+                    },
+                    {
+                        titulo: "5. Cultura de Retroalimentación",
+                        descripcion: "Implementar sesiones de retroalimentación 360° para fortalecer el desarrollo continuo",
+                        impacto: "Medio"
+                    },
+                    {
+                        titulo: "6. Plan de Sucesión",
+                        descripcion: "Identificar y preparar colaboradores clave para roles de mayor responsabilidad",
+                        impacto: "Alto"
+                    }
+                ]
+            },
+            {
+                title: "Recomendaciones de Clima Laboral",
+                subtitle: "Perspectiva de Recursos Humanos",
+                type: "recomendaciones",
+                content: [
+                    {
+                        titulo: "7. Sesiones de Team Building",
+                        descripcion: "Organizar actividades trimestrales para fortalecer vínculos y trabajo en equipo",
+                        impacto: "Medio"
+                    },
+                    {
+                        titulo: "8. Sistema de Sugerencias",
+                        descripcion: "Crear un canal formal para capturar ideas innovadoras del personal (mencionado en comentarios)",
+                        impacto: "Alto"
+                    },
+                    {
+                        titulo: "9. Evaluación de Liderazgo",
+                        descripcion: "Reforzar la importancia del reconocimiento por parte de jefes (comentario recibido en evaluación)",
+                        impacto: "Crítico"
+                    }
+                ]
+            },
+            {
+                title: "Análisis Experto RR.HH.",
+                subtitle: "Interpretación de resultados y sugerencias estratégicas",
+                type: "analisis-rrhh"
+            },
+            {
+                title: "Implementación del Sistema de Reconocimientos",
+                subtitle: "Elementos Clave para el Éxito",
+                type: "implementacion"
+            },
+            {
+                title: "Plan de Acción Recomendado",
+                type: "plan-accion"
+            },
+            {
+                title: "Conclusiones",
+                type: "conclusions",
+                content: [
+                    "Se identificó talento destacado en ambas áreas con competencias complementarias",
+                    "Existe un clima laboral positivo con oportunidades de mejora específicas",
+                    "El reconocimiento entre pares fortalece la cultura organizacional y debe institucionalizarse",
+                    "Un sistema estructurado de reconocimientos incrementa motivación, retención y productividad",
+                    "Las recomendaciones buscan potenciar fortalezas y desarrollar oportunidades",
+                    "El seguimiento trimestral permitirá medir el impacto de las acciones implementadas"
+                ]
+            }
+        ];
+
+        function renderSlide(index) {
+            const slide = slides[index];
+            const container = document.getElementById('slideContent');
+            
+            if (slide.type === 'cover') {
+                container.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center text-center h-full">
+                        <div class="text-6xl mb-6">🏆</div>
+                        <h1 class="text-5xl font-bold text-gray-800 mb-4">${slide.title}</h1>
+                        <p class="text-2xl text-gray-600">${slide.subtitle}</p>
+                    </div>
+                `;
+            } else if (slide.type === 'summary') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-4xl font-bold text-blue-800 mb-8">${slide.title}</h2>
+                        <div class="space-y-4">
+                            ${slide.content.map(item => `
+                                <div class="flex items-start">
+                                    <div class="w-3 h-3 bg-blue-600 rounded-full mt-2 mr-4 flex-shrink-0"></div>
+                                    <p class="text-xl text-gray-700">${item}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'contencioso-ranking') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-3xl font-bold text-blue-800 mb-2">${slide.title}</h2>
+                        <p class="text-xl text-gray-600 mb-6">${slide.subtitle}</p>
+                        <div class="space-y-3">
+                            ${slide.data.map((item, idx) => `
+                                <div class="p-4 rounded-lg border-l-4 ${item.destacado ? 'bg-gradient-to-r from-yellow-50 to-white border-yellow-500' : 'bg-gradient-to-r from-blue-50 to-white border-blue-600'}">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl font-bold ${item.destacado ? 'text-yellow-600' : 'text-blue-600'}">#${idx + 1}</span>
+                                            <span class="text-lg font-semibold text-gray-800">${item.nombre}</span>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl font-bold ${item.destacado ? 'text-yellow-600' : 'text-blue-600'}">${item.votos} votos</span>
+                                            ${item.destacado ? '<span class="text-2xl">🏆</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'contencioso-categorias') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-3xl font-bold text-blue-800 mb-2">${slide.title}</h2>
+                        <p class="text-xl text-gray-600 mb-6">${slide.subtitle}</p>
+                        <div class="space-y-4">
+                            ${slide.data.map(item => `
+                                <div class="bg-gradient-to-r from-blue-50 to-white p-4 rounded-lg border-l-4 border-blue-600">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <p class="text-sm font-semibold text-blue-700 mb-1">${item.titulo}</p>
+                                            <p class="text-lg font-bold text-gray-800">${item.ganador}</p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xl font-bold text-blue-600">${item.votos}</span>
+                                            <span class="text-xl">✓</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'normatividad') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-3xl font-bold text-blue-800 mb-2">${slide.title}</h2>
+                        <p class="text-xl text-gray-600 mb-6">${slide.subtitle}</p>
+                        <div class="space-y-3">
+                            ${slide.data.map(item => `
+                                <div class="p-4 rounded-lg border-l-4 ${item.destacado ? 'bg-gradient-to-r from-yellow-50 to-white border-yellow-500' : 'bg-gradient-to-r from-blue-50 to-white border-blue-600'}">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-lg font-semibold text-gray-800">${item.nombre}</span>
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl font-bold ${item.destacado ? 'text-yellow-600' : 'text-blue-600'}">${item.total} pts</span>
+                                            ${item.destacado ? '<span class="text-2xl">🏆</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'hallazgos') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-4xl font-bold text-blue-800 mb-8">${slide.title}</h2>
+                        <div class="space-y-6">
+                            ${slide.content.map((item, idx) => `
+                                <div class="flex items-start gap-4 bg-gradient-to-r from-blue-50 to-white p-5 rounded-lg">
+                                    <div class="flex-shrink-0 text-4xl">
+                                        ${idx === 0 ? '👥' : idx === 1 ? '🎯' : '🏆'}
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-gray-800 mb-2">${item.titulo}</h3>
+                                        <p class="text-gray-700">${item.texto}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'recomendaciones') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="text-4xl">💡</span>
+                            <div>
+                                <h2 class="text-3xl font-bold text-blue-800">${slide.title}</h2>
+                                <p class="text-lg text-gray-600">${slide.subtitle}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            ${slide.content.map(item => `
+                                <div class="bg-white border-2 border-blue-200 rounded-lg p-5 hover:shadow-lg transition">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="text-lg font-bold text-gray-800">${item.titulo}</h3>
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                            item.impacto === 'Crítico' ? 'bg-red-100 text-red-700' :
+                                            item.impacto === 'Alto' ? 'bg-green-100 text-green-700' :
+                                            'bg-blue-100 text-blue-700'
+                                        }">Impacto: ${item.impacto}</span>
+                                    </div>
+                                    <p class="text-gray-700">${item.descripcion}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'analisis-rrhh') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-3xl font-bold text-blue-800 mb-2">${slide.title}</h2>
+                        <p class="text-lg text-gray-600 mb-6">${slide.subtitle}</p>
+                        
+                        <div class="grid grid-cols-3 gap-3 mb-4">
+                            <div class="p-3 rounded-lg border-l-4 bg-blue-50 border-blue-500">
+                                <div class="flex items-start gap-2 mb-2">
+                                    <div class="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <span class="text-white text-xs font-bold">✓</span>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-gray-800">Diversidad de Talentos</h3>
+                                </div>
+                                <p class="text-xs text-gray-700">Distribución saludable de competencias entre Elsa (cultura), Guillermo (innovación), Juan Carlos (comunicación) y José Luis (ética).</p>
+                            </div>
+                            <div class="p-3 rounded-lg border-l-4 bg-yellow-50 border-yellow-500">
+                                <div class="flex items-start gap-2 mb-2">
+                                    <div class="w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <span class="text-white text-xs font-bold">!</span>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-gray-800">Clamor por Reconocimiento Vertical</h3>
+                                </div>
+                                <p class="text-xs text-gray-700">Crítico: El equipo necesita validación jerárquica. Se validan entre sí pero falta reconocimiento de jefes.</p>
+                            </div>
+                            <div class="p-3 rounded-lg border-l-4 bg-blue-50 border-blue-500">
+                                <div class="flex items-start gap-2 mb-2">
+                                    <div class="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <span class="text-white text-xs font-bold">✓</span>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-gray-800">Clima Laboral Sólido</h3>
+                                </div>
+                                <p class="text-xs text-gray-700">"Excelente lugar para trabajar". Base sólida y cohesiva que facilita mejoras.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-purple-900 to-blue-900 text-white p-3 rounded-lg mb-3">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xl">🏆</span>
+                                <h3 class="text-base font-bold">Plan de Acción de Reconocimiento (Q4 2025)</h3>
+                            </div>
+                            <p class="text-sm">Estrategia para capitalizar el talento detectado y mitigar riesgos de clima laboral</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-800 mb-2">👥 Acciones de Liderazgo (Inmediatas)</h4>
+                                <div class="space-y-2">
+                                    <div class="bg-white border border-gray-200 rounded p-2">
+                                        <p class="text-xs font-semibold text-gray-800 mb-1">Ceremonia de Cierre con Jefes:</p>
+                                        <p class="text-xs text-gray-600">Directores/Jefes entregan personalmente reconocimientos.</p>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded p-2">
+                                        <p class="text-xs font-semibold text-gray-800 mb-1">Roles de Embajadores:</p>
+                                        <p class="text-xs text-gray-600">Guillermo Gómez (Líder Innovación), Juan Carlos (Mentor comunicación).</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-800 mb-2">📈 Desarrollo y Cultura (Mediano Plazo)</h4>
+                                <div class="space-y-2">
+                                    <div class="bg-white border border-gray-200 rounded p-2">
+                                        <p class="text-xs font-semibold text-gray-800 mb-1">Taller de Manejo de Conflictos:</p>
+                                        <p class="text-xs text-gray-600">Aprovechar liderazgo de Saúl Figo para sesiones internas.</p>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded p-2">
+                                        <p class="text-xs font-semibold text-gray-800 mb-1">Insignias Digitales o Físicas:</p>
+                                        <p class="text-xs text-gray-600">Pines específicos: "Integridad 2025", "Espíritu de Equipo".</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 rounded-lg p-3">
+                            <h4 class="text-sm font-bold text-gray-800 mb-2">Matriz de Talento Identificado</h4>
+                            <div class="space-y-1">
+                                <div class="bg-white rounded p-2 grid grid-cols-3 gap-2 text-xs">
+                                    <span class="font-semibold">Elsa G. Pérez</span>
+                                    <span class="text-blue-600">Entusiasmo y Actitud Positiva</span>
+                                    <span class="text-gray-600">Clima Laboral, Onboarding</span>
+                                </div>
+                                <div class="bg-white rounded p-2 grid grid-cols-3 gap-2 text-xs">
+                                    <span class="font-semibold">Guillermo Gómez</span>
+                                    <span class="text-blue-600">Innovación y Solidaridad</span>
+                                    <span class="text-gray-600">Mejora Procesos, Trabajo Interdepartamental</span>
+                                </div>
+                                <div class="bg-white rounded p-2 grid grid-cols-3 gap-2 text-xs">
+                                    <span class="font-semibold">José Luis Madrigal</span>
+                                    <span class="text-blue-600">Ética y Resolución de Problemas</span>
+                                    <span class="text-gray-600">Compliance, Auditoría Interna</span>
+                                </div>
+                                <div class="bg-white rounded p-2 grid grid-cols-3 gap-2 text-xs">
+                                    <span class="font-semibold">Juan Carlos Manrique</span>
+                                    <span class="text-blue-600">Comunicación Efectiva</span>
+                                    <span class="text-gray-600">Vocero interno, Presentaciones Ejecutivas</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'implementacion') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="text-4xl">🎯</span>
+                            <div>
+                                <h2 class="text-3xl font-bold text-blue-800">${slide.title}</h2>
+                                <p class="text-lg text-gray-600">${slide.subtitle}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white border-2 border-green-200 rounded-lg p-5">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                        <span class="text-xl font-bold text-green-600">1</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-gray-800">Transparencia y Objetividad</h3>
+                                </div>
+                                <p class="text-sm text-gray-700">Criterios claros y medibles. Comité evaluador mixto (pares + directivos).</p>
+                            </div>
+                            <div class="bg-white border-2 border-green-200 rounded-lg p-5">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                        <span class="text-xl font-bold text-green-600">2</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-gray-800">Comunicación Efectiva</h3>
+                                </div>
+                                <p class="text-sm text-gray-700">Newsletter mensual, tablero digital actualizado en tiempo real.</p>
+                            </div>
+                            <div class="bg-white border-2 border-green-200 rounded-lg p-5">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                        <span class="text-xl font-bold text-green-600">3</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-gray-800">Seguimiento y Medición</h3>
+                                </div>
+                                <p class="text-sm text-gray-700">KPIs: clima laboral, rotación, productividad. Encuesta semestral.</p>
+                            </div>
+                            <div class="bg-white border-2 border-green-200 rounded-lg p-5">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                        <span class="text-xl font-bold text-green-600">4</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-gray-800">Sostenibilidad</h3>
+                                </div>
+                                <p class="text-sm text-gray-700">Presupuesto anual asignado. Integración al sistema de evaluación.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'plan-accion') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-4xl font-bold text-blue-800 mb-8">${slide.title}</h2>
+                        <div class="space-y-6">
+                            <div class="border-l-4 border-blue-600 pl-6">
+                                <h3 class="text-xl font-bold text-blue-700 mb-3">Inmediato (1-2 meses)</h3>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Reconocimiento formal público de resultados actuales</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Comunicación de resultados a toda la organización</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Diseño del programa integral de reconocimientos</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Sesión de retroalimentación con jefes</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="border-l-4 border-blue-600 pl-6">
+                                <h3 class="text-xl font-bold text-blue-700 mb-3">Corto Plazo (3-6 meses)</h3>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Lanzamiento oficial del sistema de reconocimientos</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Primera ceremonia trimestral</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Lanzamiento programa de mentorías</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Implementación sistema de sugerencias</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Primera sesión de team building</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="border-l-4 border-blue-600 pl-6">
+                                <h3 class="text-xl font-bold text-blue-700 mb-3">Mediano Plazo (6-12 meses)</h3>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Evaluación 360° completa</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Primera entrega de reconocimientos anuales</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Plan de sucesión definido</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Programa de desarrollo personalizado</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                                        <span class="text-gray-700">Análisis de impacto del sistema de reconocimientos</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'conclusions') {
+                container.innerHTML = `
+                    <div class="flex-1">
+                        <h2 class="text-4xl font-bold text-blue-800 mb-8">${slide.title}</h2>
+                        <div class="space-y-4">
+                            ${slide.content.map(item => `
+                                <div class="flex items-start">
+                                    <span class="text-2xl mr-4 flex-shrink-0">📈</span>
+                                    <p class="text-xl text-gray-700">${item}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateControls();
+        }
+
+        function updateControls() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+            document.getElementById('slideCounter').textContent = `Diapositiva ${currentSlide + 1} de ${slides.length}`;
+            
+            const dotsContainer = document.getElementById('dots');
+            dotsContainer.innerHTML = slides.map((_, idx) => 
+                `<button onclick="goToSlide(${idx})" class="dot w-3 h-3 rounded-full transition ${idx === currentSlide ? 'bg-white active' : 'bg-white/50'}"></button>`
+            ).join('');
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide(currentSlide);
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            renderSlide(currentSlide);
+        }
+
+        // Navegación con teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Inicializar
+        renderSlide(0);
+    </script>
+</body>
+</html>
